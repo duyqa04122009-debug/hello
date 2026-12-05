@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Redirecting…</title><script>
+(function(){
+  var path=location.pathname, parts=path.split("/").filter(Boolean);
+  var repo=parts.length>1?"/"+parts[0]:"";
+  location.replace(repo+"/?redirect="+encodeURIComponent(path+location.search+location.hash));
+})();
+</script></head><body>Đang chuyển đến lời chúc…</body></html>
