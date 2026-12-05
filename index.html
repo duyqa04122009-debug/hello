@@ -14,7 +14,7 @@
         <p class="eyebrow">✦ CHRISTMAS WISHES ✦</p>
         <h1>Tạo lời chúc Giáng Sinh</h1>
         <p class="muted">Tạo một món quà nhỏ và gửi đến người bạn yêu quý. Mỗi link có hiệu lực trong 7 ngày.</p>
-        <form id="wish-form">
+        <form id="wish-form" onsubmit="event.preventDefault(); document.getElementById('creator-status').textContent='Không tải được chức năng tạo lời chúc. Hãy tải lại trang hoặc mở bằng Safari/Chrome.';">
           <label>Tiêu đề lời chúc<input id="title" maxlength="100" required placeholder="Merry Christmas..."></label>
           <label>Mật khẩu 4 chữ số<input id="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required placeholder="Ví dụ: 2026"></label>
           <label>Lời nhắn<textarea id="message" rows="5" maxlength="3000" required placeholder="Viết điều bạn muốn gửi gắm..."></textarea></label>
