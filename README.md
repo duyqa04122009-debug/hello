@@ -1,6 +1,6 @@
 # Christmas Wishes — GitHub Pages + Firebase
 
-Website tạo và gửi lời chúc Giáng Sinh cá nhân hóa. Frontend dùng HTML/CSS/JavaScript ES modules, Three.js/WebGL, Firebase Realtime Database và Firebase Storage. Không có backend, Cloud Functions, Firestore hoặc Firebase Hosting.
+Website tạo và gửi lời chúc Giáng Sinh cá nhân hóa. Frontend dùng HTML/CSS/JavaScript ES modules, Three.js/WebGL và Firebase Realtime Database. Không dùng Firebase Storage. Không có backend, Cloud Functions, Firestore hoặc Firebase Hosting.
 
 ## Cấu hình Firebase
 
