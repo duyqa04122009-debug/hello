@@ -1,6 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref as dbRef, set, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
 import QRCode from "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm";
@@ -13,48 +12,34 @@ const redirect=new URLSearchParams(location.search).get("redirect");
 if(redirect) history.replaceState(null,"",redirect);
 const match=location.pathname.match(/\/p\/([A-Za-z0-9_-]+)/);
 const isCreator=!match;
-let db,storage,siteData=null,state=0,busy=false,selectedFiles=[],heartReadyAt=0,letterReadyAt=0;
+let db,siteData=null,state=0,busy=false,heartReadyAt=0,letterReadyAt=0;
 let pointerStart=null,suppressTap=false,treeDisposers=[];
 const configured=firebaseConfig.apiKey!=="YOUR_FIREBASE_API_KEY" && firebaseConfig.projectId!=="YOUR_PROJECT_ID" && firebaseConfig.databaseURL.startsWith("https://");
-if(configured){try{const app=initializeApp(firebaseConfig);db=getDatabase(app);storage=getStorage(app);}catch(e){console.error(e);}}
+if(configured){try{const app=initializeApp(firebaseConfig);db=getDatabase(app);}catch(e){console.error(e);}}
+const LINK_LIFETIME_MS=7*24*60*60*1000;
 
 function showError(msg){const el=$("receiver-error");el.textContent=msg;el.classList.remove("hidden");}
-function showState(n){state=n;document.querySelectorAll(".receiver-state").forEach(el=>el.classList.add("hidden"));const ids=["state-password","state-loading","state-tree","state-letter","state-heart","state-main","state-viewer"];$(ids[n]).classList.remove("hidden");}
+function showState(n){state=n;document.querySelectorAll(".receiver-state").forEach(el=>el.classList.add("hidden"));const ids=["state-password","state-loading","state-tree","state-letter","state-heart","state-main","state-viewer","state-expired"];$(ids[n]).classList.remove("hidden");}
 function randId(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");}
 async function hash4(v){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,"0")).join("");}
 function basePath(){const a=location.pathname.split("/").filter(Boolean);return a.length?"/"+a[0]+"/":"/";}
 musicLibrary.forEach(track=>{const o=document.createElement("option");o.value=track.url;o.textContent=track.name;$("music-choice").append(o);});
 
-function drawPreviews(){
- const host=$("image-list");host.replaceChildren();
- selectedFiles.forEach((file,i)=>{const box=document.createElement("div");box.className="thumb";const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt=file.name;const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Xóa ảnh");x.onclick=()=>{selectedFiles.splice(i,1);drawPreviews();};box.append(img,x);host.append(box);});
-}
-$("images").addEventListener("change",e=>{
- const incoming=[...e.target.files].filter(f=>f.type.startsWith("image/"));
- if(selectedFiles.length+incoming.length>15){$("creator-status").textContent="Bạn chỉ có thể thêm tối đa 15 ảnh.";e.target.value="";return;}
- selectedFiles.push(...incoming);drawPreviews();e.target.value="";
-});
 $("wish-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const title=$("title").value.trim(),password=$("password").value,message=$("message").value.trim();
  if(!/^\d{4}$/.test(password)){$("creator-status").textContent="Mật khẩu phải gồm đúng 4 chữ số.";return;}
- if(!configured||!db||!storage){$("creator-status").textContent="Chưa cấu hình Firebase trong src/firebase-config.js.";return;}
+ if(!configured||!db){$("creator-status").textContent="Chưa cấu hình Firebase Realtime Database trong src/firebase-config.js.";return;}
  const btn=$("create-btn");btn.disabled=true;btn.textContent="Đang tạo...";
- $("creator-status").textContent="Đang tải ảnh và lưu lời chúc...";
+ $("creator-status").textContent="Đang lưu lời chúc...";
  try{
-  const siteId=randId(),images=[];
-  for(let i=0;i<selectedFiles.length;i++){
-   const f=selectedFiles[i],name=f.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);
-   const r=storageRef(storage,"sites/"+siteId+"/"+i+"_"+name);
-   await uploadBytes(r,f,{contentType:f.type});
-   images.push({url:await getDownloadURL(r),name:f.name,order:i});
-  }
+  const siteId=randId(),createdAt=Date.now();
   const music=$("music-url").value.trim()||$("music-choice").value||"";
-  await set(dbRef(db,"sites/"+siteId),{siteId,title,passwordHash:await hash4(password),message,music,images,createdAt:Date.now()});
+  await set(dbRef(db,"sites/"+siteId),{siteId,title,passwordHash:await hash4(password),message,music,images:[],createdAt,expiresAt:createdAt+LINK_LIFETIME_MS});
   const url=new URL(basePath()+"p/"+siteId,location.origin).href;
   $("share-link").href=url;$("share-link").textContent=url;
   $("qr-image").src=await QRCode.toDataURL(url,{width:320,margin:2});
-  $("result").classList.remove("hidden");$("creator-status").textContent="Đã lưu lời chúc thành công.";
+  $("result").classList.remove("hidden");$("creator-status").textContent="Đã tạo link thành công. Link sẽ hết hạn sau 7 ngày.";
  }catch(err){console.error(err);$("creator-status").textContent="Không thể tạo website: "+(err.message||"Lỗi Firebase")+". Kiểm tra cấu hình và quyền truy cập.";}
  finally{btn.disabled=false;btn.textContent="Tạo website ✨";}
 });
@@ -118,7 +103,7 @@ async function loadSite(id){
  if(!configured||!db){showState(0);showError("Chưa cấu hình Firebase. Chủ website cần điền src/firebase-config.js và cấu hình quyền truy cập.");return;}
  try{
   const snap=await get(dbRef(db,"sites/"+id));if(!snap.exists())throw new Error("Không tìm thấy lời chúc này.");
-  siteData=snap.val();if(!siteData.title||!siteData.passwordHash)throw new Error("Dữ liệu lời chúc không đầy đủ.");
+  siteData=snap.val();if(!siteData.title||!siteData.passwordHash)throw new Error("Dữ liệu lời chúc không đầy đủ.");const expiry=Number(siteData.expiresAt||((Number(siteData.createdAt)||0)+LINK_LIFETIME_MS));if(!expiry||Date.now()>=expiry){showState(7);return;}
   $("letter-title").textContent=siteData.title;$("letter-message").textContent=siteData.message||"";$("main-title").textContent=siteData.title;renderGallery();showState(0);
   if(siteData.music){$("wish-audio").src=siteData.music;$("music-toggle").classList.remove("hidden");}
  }catch(err){showState(0);showError("Không tải được lời chúc: "+err.message);}
