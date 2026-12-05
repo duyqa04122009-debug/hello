@@ -13,13 +13,11 @@
       <div class="creator-card">
         <p class="eyebrow">✦ CHRISTMAS WISHES ✦</p>
         <h1>Tạo lời chúc Giáng Sinh</h1>
-        <p class="muted">Tạo một món quà nhỏ và gửi đến người bạn yêu quý.</p>
+        <p class="muted">Tạo một món quà nhỏ và gửi đến người bạn yêu quý. Mỗi link có hiệu lực trong 7 ngày.</p>
         <form id="wish-form">
           <label>Tiêu đề lời chúc<input id="title" maxlength="100" required placeholder="Merry Christmas..."></label>
           <label>Mật khẩu 4 chữ số<input id="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required placeholder="Ví dụ: 2026"></label>
           <label>Lời nhắn<textarea id="message" rows="5" maxlength="3000" required placeholder="Viết điều bạn muốn gửi gắm..."></textarea></label>
-          <label>Thêm hình ảnh <span class="muted">(tối đa 15 ảnh)</span><input id="images" type="file" accept="image/*" multiple></label>
-          <div id="image-list" class="image-list"></div>
           <label>Chọn nhạc
             <select id="music-choice"><option value="">Không dùng nhạc</option></select>
           </label>
@@ -46,6 +44,7 @@
         </div>
       </section>
       <section id="state-loading" class="receiver-state center-state hidden"><div class="loader"></div><p>đợi một xíu</p></section>
+      <section id="state-expired" class="receiver-state password-state hidden"><div class="lock-card"><div class="snowflake">⌛</div><h1>Link đã hết hạn</h1><p>Lời chúc này chỉ có hiệu lực trong 7 ngày kể từ khi được tạo.</p></div></section>
       <section id="state-tree" class="receiver-state scene-state hidden"><div id="tree-scene" class="three-scene"></div><div class="scene-hint">Chạm vào màn hình để tiếp tục · Kéo để xoay cây thông</div></section>
       <section id="state-letter" class="receiver-state center-state hidden"><article class="letter-card"><div class="letter-top">✦ A CHRISTMAS LETTER ✦</div><h1 id="letter-title"></h1><p id="letter-message"></p><div class="letter-bottom">Merry Christmas ❄</div></article><div class="scene-hint">Chạm vào nền để tiếp tục</div></section>
       <section id="state-heart" class="receiver-state scene-state hidden"><div id="heart-stage" class="heart-stage"></div><div class="scene-hint">Những điều đẹp đẽ đang được gửi đến bạn...</div></section>
