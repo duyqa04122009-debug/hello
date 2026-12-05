@@ -5,6 +5,6 @@ export const firebaseConfig = {
   authDomain: "noel-7561a.firebaseapp.com",
   databaseURL: "https://noel-7561a-default-rtdb.asia-southeast1.firebasedatabase.app/",
   projectId: "noel-7561a",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  messagingSenderId: "734188761479",
+  appId: "1:734188761479:web:bd28640fe236f7d0d76322"
 };
